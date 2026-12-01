@@ -72,6 +72,8 @@ footer p{margin:0 0 6px}
 .easter-card{position:relative;max-width:min(92vw,600px);max-height:90vh;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .easter-card img{display:block;max-width:100%;max-height:75vh;object-fit:contain;border-radius:8px}
 .easter-card button{display:block;margin:12px auto 0}
+.dedication-link{background:none;border:0;padding:0;color:var(--moss);font:inherit;text-decoration:underline;cursor:pointer}
+.dedication-link:focus-visible{outline:2px solid var(--moss);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -115,7 +117,14 @@ footer p{margin:0 0 6px}
 <footer>
 <p>Metadino is a fan-made game inspired by <a href="https://metazooa.com" target="_blank" rel="noopener">Metazooa</a>, created by Abe Train of <a href="https://trainwrecklabs.com" target="_blank" rel="noopener">Trainwreck Labs</a>. It is an independent project and is not affiliated with or endorsed by them.</p>
 <p>Group summaries are original short descriptions, with links to Wikipedia for more. The family tree is simplified and some placements are debated by paleontologists.</p>
+<p><button class="dedication-link" id="dedicationopen" type="button">For a friend.</button></p>
 </footer>
+<div class="easter-overlay" id="dedication" hidden role="dialog" aria-modal="true" aria-label="Dedication">
+ <div class="easter-card">
+  <img src="assets/images/dedication.png" alt="Dedication image">
+  <button class="ghost" id="dedicationclose" type="button">Dismiss</button>
+ </div>
+</div>
 </main>
 
 <script>
@@ -320,7 +329,10 @@ function guess(){
 $('go').onclick=guess;
 $('easterclose').onclick=()=>{$('easter').hidden=true;$('in').focus()};
 $('easter').addEventListener('click',e=>{if(e.target===$('easter')){$('easter').hidden=true;$('in').focus()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('easter').hidden){$('easter').hidden=true;$('in').focus()}});
+$('dedicationopen').onclick=()=>{$('dedication').hidden=false;$('dedicationclose').focus()};
+$('dedicationclose').onclick=()=>{$('dedication').hidden=true;$('dedicationopen').focus()};
+$('dedication').addEventListener('click',e=>{if(e.target===$('dedication')){$('dedication').hidden=true;$('dedicationopen').focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('easter').hidden){$('easter').hidden=true;$('in').focus()}else if(!$('dedication').hidden){$('dedication').hidden=true;$('dedicationopen').focus()}}});
 $('in').addEventListener('keydown',e=>{if(e.key==='Enter')guess()});
 let prevLen=0;
 $('in').addEventListener('input',e=>{const v=$('in').value,n=v.trim().toLowerCase(),jump=Math.abs(v.length-prevLen)>1;prevLen=v.length;
