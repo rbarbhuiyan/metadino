@@ -231,7 +231,7 @@ function lay(n,d,par){const o={n:n.n,d,par,x:110+d*COL,g:n.c.filter(c=>typeof c=
  o.y=kids.length?(kids[0].y+kids[kids.length-1].y)/2:20+RH*ROWS++;return o}
 function build(show){SHOW=show;NODES=[];ROWS=0;lay(TREE,0,null)}
 const $=id=>document.getElementById(id);
-$('dl').innerHTML=NAMES.map(n=>`<option value="${n}">`).join('')+'<option value="Capybara">';
+$('dl').innerHTML=[...NAMES,'Capybara'].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).map(n=>`<option value="${n}">`).join('');
 
 const MAX=20;let target,guesses,over,mode='daily';
 const DAY=()=>Math.floor(Date.now()/864e5);
