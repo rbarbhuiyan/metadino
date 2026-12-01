@@ -66,6 +66,12 @@ svg#tree{display:block;min-width:1000px;width:100%;height:auto}
 footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:.88rem}
 footer p{margin:0 0 6px}
 .grid{font-size:1.15rem;line-height:1.35;margin:8px 0}
+
+.easter-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:20px}
+.easter-overlay[hidden]{display:none}
+.easter-card{position:relative;max-width:min(92vw,600px);max-height:90vh;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.easter-card img{display:block;max-width:100%;max-height:75vh;object-fit:contain;border-radius:8px}
+.easter-card button{display:block;margin:12px auto 0}
 </style>
 </head>
 <body>
@@ -81,6 +87,13 @@ footer p{margin:0 0 6px}
 <div class="msg" id="msg" role="status"></div>
 <div id="hint"></div>
 <div id="info"></div>
+
+<div class="easter-overlay" id="easter" hidden role="dialog" aria-modal="true" aria-label="Capybara Easter egg">
+ <div class="easter-card">
+  <img src="assets/images/easteregg.jpg" alt="Capybara Easter egg">
+  <button class="ghost" id="easterclose" type="button">Dismiss</button>
+ </div>
+</div>
 <div id="treebox"><div class="treewrap"><svg id="tree" role="img" aria-label="Dinosaur family tree"></svg></div>
 <div class="legend" id="legend"></div></div>
 <div id="end"></div>
@@ -218,7 +231,7 @@ function lay(n,d,par){const o={n:n.n,d,par,x:110+d*COL,g:n.c.filter(c=>typeof c=
  o.y=kids.length?(kids[0].y+kids[kids.length-1].y)/2:20+RH*ROWS++;return o}
 function build(show){SHOW=show;NODES=[];ROWS=0;lay(TREE,0,null)}
 const $=id=>document.getElementById(id);
-$('dl').innerHTML=NAMES.map(n=>`<option value="${n}">`).join('');
+$('dl').innerHTML=NAMES.map(n=>`<option value="${n}">`).join('')+'<option value="Capybara">';
 
 const MAX=20;let target,guesses,over,mode='daily';
 const DAY=()=>Math.floor(Date.now()/864e5);
@@ -297,6 +310,7 @@ function finish(won,restored){over=true;
  $('hint').innerHTML='';$('msg').textContent='';render()}
 function guess(){
  const raw=$('in').value.trim().toLowerCase();if(!raw||over)return;
+ if(raw==='capybara'){$('in').value='';$('msg').textContent='';$('easter').hidden=false;$('easterclose').focus();return}
  const g=NAMES.find(n=>n.toLowerCase()===raw);
  if(!g){$('msg').textContent='That name is not in the game. Pick a genus from the suggestions.';return}
  if(guesses.includes(g)){$('msg').textContent='You already guessed that one.';return}
@@ -304,10 +318,13 @@ function guess(){
  if(mode==='daily')st('metadino:daily',{day:DAY(),g:guesses});
  if(g===target)finish(true);else if(guesses.length>=MAX)finish(false);else render()}
 $('go').onclick=guess;
+$('easterclose').onclick=()=>{$('easter').hidden=true;$('in').focus()};
+$('easter').addEventListener('click',e=>{if(e.target===$('easter')){$('easter').hidden=true;$('in').focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('easter').hidden){$('easter').hidden=true;$('in').focus()}});
 $('in').addEventListener('keydown',e=>{if(e.key==='Enter')guess()});
 let prevLen=0;
 $('in').addEventListener('input',e=>{const v=$('in').value,n=v.trim().toLowerCase(),jump=Math.abs(v.length-prevLen)>1;prevLen=v.length;
- if(NAMES.some(x=>x.toLowerCase()===n)&&(e.inputType==='insertReplacementText'||!e.inputType||jump))guess()});
+ if((n==='capybara'||NAMES.some(x=>x.toLowerCase()===n))&&(e.inputType==='insertReplacementText'||!e.inputType||jump))guess()});
 $('daily').onclick=()=>start(dailyTarget(),'Daily puzzle (resets at midnight UTC): same dinosaur for everyone.',true);
 $('rand').onclick=()=>start(NAMES[Math.floor(Math.random()*NAMES.length)],'New random dinosaur.');
 $('giveup').onclick=()=>{if(!over&&target)finish(false)};
