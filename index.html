@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Metadino</title>
+<meta name="description" content="A daily dinosaur guessing game. Find the mystery dinosaur using the family tree.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%96%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef0ea;--panel:#fbfcf8;--ink:#1c2927;--mute:#5b6b66;--line:#cfd6cc;--moss:#3e6b4f;--amber:#b87a12;--win:#2f7d4f;--btn:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141c1a;--panel:#1c2725;--ink:#e6ece6;--mute:#93a39d;--line:#31413d;--moss:#7fb594;--amber:#e0a43a;--win:#6fcf94;--btn:#10201a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141c1a;--panel:#1c2725;--ink:#e6ece6;--mute:#93a39d;--line:#31413d;--moss:#7fb594;--amber:#e0a43a;--win:#6fcf94;--btn:#10201a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:2.6rem;font-weight:800;letter-spacing:-.03em;margin:0;line-height:1}
+.sub{color:var(--mute);margin:8px 0 22px;max-width:52ch}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+button{font:inherit;font-weight:600;padding:12px 18px;border:0;border-radius:10px;background:var(--moss);color:var(--btn);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);padding:8px 12px;font-size:.9rem}
+.msg{min-height:1.5em;margin:8px 0;color:var(--mute);font-size:.95rem}
+.hint{background:var(--panel);border:1.5px solid var(--line);border-left:6px solid var(--amber);border-radius:10px;padding:12px 14px;margin:14px 0}
+.hint b{font-weight:800}
+.count{color:var(--mute);font-size:.9rem;margin:18px 0 8px}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;position:relative;overflow:hidden}
+li .bar{position:absolute;left:0;top:0;bottom:0;background:var(--moss);opacity:.16;z-index:0}
+li>*:not(.bar){position:relative;z-index:1}
+li .nm{font-weight:600}
+li .cl{color:var(--mute);font-size:.9rem;text-align:right}
+li .pc{grid-column:1/-1;font-size:.82rem;color:var(--mute)}
+li.win{border-color:var(--win)}
+li.win .bar{opacity:.3;background:var(--win)}
+.end{background:var(--panel);border:1.5px solid var(--win);border-radius:12px;padding:16px;margin:16px 0}
+.end h2{margin:0 0 4px;font-size:1.5rem}
+.lin{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lin span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.85rem}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+details{margin-top:28px;color:var(--mute);font-size:.92rem}
+.info{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+.info h3{margin:0 0 4px;font-size:1.05rem}
+.info p{margin:0 0 8px}
+.info a{color:var(--moss);font-weight:600;display:inline-block;margin-right:14px}
+.treewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:6px}
+svg#tree{display:block;min-width:1000px;width:100%;height:auto}
+.nd path{stroke:var(--mute);fill:none;stroke-width:1.4}
+.nd circle{fill:var(--mute)}
+.nd text{fill:var(--ink);font-size:11.5px;font-family:inherit}
+.nd.vis circle{fill:var(--moss)}
+.nd.focus circle{fill:var(--amber);stroke:var(--amber);stroke-width:3;stroke-opacity:.3}
+.nd.focus text{fill:var(--amber);font-weight:800}
+.nd.dead{opacity:.3}
+.nd .gs{fill:var(--moss);font-weight:600}
+.legend{color:var(--mute);font-size:.82rem;margin:-4px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:14px 0}
+.stats[hidden]{display:none}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.stats b{display:block;font-size:1.5rem}
+.stats span{color:var(--mute);font-size:.8rem}
+.sub a,footer a{color:var(--moss);font-weight:600}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--mute);font-size:.88rem}
+footer p{margin:0 0 6px}
+.grid{font-size:1.15rem;line-height:1.35;margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Metadino</h1>
+<p class="sub">Guess the mystery dinosaur. Each guess tells you the closest group you share with it on the family tree, so aim for variety first, then narrow in. You get 20 guesses. Inspired by <a href="https://metazooa.com" target="_blank" rel="noopener">Metazooa</a>.</p>
+
+<div class="row">
+<input id="in" list="dl" placeholder="Type a dinosaur genus" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Dinosaur guess">
+<button class="go" id="go">Guess</button>
+</div>
+<datalist id="dl"></datalist>
+<div class="msg" id="msg" role="status"></div>
+<div id="hint"></div>
+<div id="info"></div>
+<div id="treebox"><div class="treewrap"><svg id="tree" role="img" aria-label="Dinosaur family tree"></svg></div>
+<div class="legend" id="legend"></div></div>
+<div id="end"></div>
+<div class="count" id="count"></div>
+<ul id="list"></ul>
+
+<div id="statsbox" class="stats" hidden></div>
+<div class="tools">
+<button class="ghost" id="daily">Daily puzzle</button>
+<button class="ghost" id="rand">Random dinosaur</button>
+<button class="ghost" id="giveup">Give up</button>
+<button class="ghost" id="tog">Hide diagram</button>
+<button class="ghost" id="rev">Reveal full tree</button>
+<button class="ghost" id="stats">Stats</button>
+</div>
+
+<details><summary>How scoring works</summary>
+<p>Every genus sits on a simplified cladogram. Your guess is ranked by the smallest group it shares with the target: a smaller shared group means a closer relative. The percentage reflects how much of the tree that shared group covers.</p></details>
+<footer>
+<p>Metadino is a fan-made game inspired by <a href="https://metazooa.com" target="_blank" rel="noopener">Metazooa</a>, created by Abe Train of <a href="https://trainwrecklabs.com" target="_blank" rel="noopener">Trainwreck Labs</a>. It is an independent project and is not affiliated with or endorsed by them.</p>
+<p>Group summaries are original short descriptions, with links to Wikipedia for more. The family tree is simplified and some placements are debated by paleontologists.</p>
+</footer>
+</main>
+
+<script>
+const T=(n,...c)=>({n,c});
+const P=(p,s)=>s.split(' ').map(x=>x+'|'+p);
+const LT='Late Triassic',EJ='Early Jurassic',MJ='Mid Jurassic',LJ='Late Jurassic',EC='Early Cretaceous',MC='Mid Cretaceous',LC='Late Cretaceous';
+const TREE=T('Dinosauria',...P(LT,'Herrerasaurus Staurikosaurus Eodromaeus Chindesaurus Gnathovorax Sanjuansaurus'),'Chilesaurus|Late Jurassic',
+ T('Theropoda',
+  T('Coelophysoidea','Coelophysis|Late Triassic','Dilophosaurus|Early Jurassic',...P(LT,'Liliensternus Zupaysaurus'),...P(EJ,'Megapnosaurus Cryolophosaurus Panguraptor Podokesaurus Segisaurus Sinosaurus Dracovenator'),...P(LT,'Gojirasaurus Camposaurus Powellvenator Procompsognathus Tawa Daemonosaurus Lophostropheus')),
+  T('Ceratosauria','Ceratosaurus|Late Jurassic','Carnotaurus|Late Cretaceous','Majungasaurus|Late Cretaceous',...P(LJ,'Elaphrosaurus Limusaurus'),...P(LC,'Abelisaurus Aucasaurus Noasaurus Masiakasaurus Skorpiovenator Rugops Ekrixinatosaurus'),...P(MJ,'Eoabelisaurus Ozraptor'),...P(EJ,'Berberosaurus'),...P(EC,'Genusaurus Kryptops Ligabueino'),...P(MC,'Deltadromeus'),...P(LC,'Ilokelesia Xenotarsosaurus Velocisaurus Laevisuchus Indosaurus Rajasaurus Arcovenator Pycnonemosaurus Quilmesaurus Tarascosaurus Dahalokely Vespersaurus Huinculsaurus Elemgasem Chenanisaurus Koleken Thanos')),
+  T('Tetanurae',
+   T('Spinosauridae','Spinosaurus|Mid Cretaceous','Baryonyx|Early Cretaceous','Suchomimus|Early Cretaceous',...P(EC,'Irritator Ichthyovenator Cristatusaurus Siamosaurus Vallibonavenatrix'),...P(MC,'Oxalaia')),
+   T('Megalosauridae',...P(MJ,'Megalosaurus Eustreptospondylus Dubreuillosaurus Duriavenator Monolophosaurus'),'Torvosaurus|Late Jurassic','Afrovenator|Early Cretaceous',...P(MJ,'Piatnitzkysaurus Condorraptor Gasosaurus Xuanhanosaurus Poekilopleuron Magnosaurus Wiehenvenator Streptospondylus'),...P(LJ,'Marshosaurus Leshansaurus Sciurumimus')),
+   T('Allosauroidea','Allosaurus|Late Jurassic','Giganotosaurus|Late Cretaceous','Carcharodontosaurus|Mid Cretaceous','Acrocanthosaurus|Early Cretaceous',...P(LJ,'Sinraptor Yangchuanosaurus Saurophaganax'),...P(EC,'Neovenator Concavenator Tyrannotitan'),...P(LC,'Mapusaurus Shaochilong Megaraptor Orkoraptor Aerosteon Murusraptor Tratayenia Aoniraptor Chilantaisaurus Meraxes'),...P(LJ,'Lourinhanosaurus Veterupristisaurus Metriacanthosaurus'),...P(MJ,'Shidaisaurus'),...P(EC,'Fukuiraptor Eocarcharia Lajasvenator Kelmayisaurus Datanglong'),...P(MC,'Australovenator Siats')),
+   T('Coelurosauria',
+    T('Tyrannosauroidea','Tyrannosaurus|Late Cretaceous','Albertosaurus|Late Cretaceous','Gorgosaurus|Late Cretaceous','Tarbosaurus|Late Cretaceous','Yutyrannus|Early Cretaceous',...P(LJ,'Guanlong Proceratosaurus'),...P(EC,'Dilong Eotyrannus'),...P(LC,'Daspletosaurus Lythronax Bistahieversor Qianzhousaurus Nanuqsaurus Zhuchengtyrannus Teratophoneus Alioramus Appalachiosaurus Dryptosaurus Alectrosaurus Thanatotheristes Moros Suskityrannus Timurlengia Labocania Bagaraatan'),...P(MJ,'Kileskus'),...P(LJ,'Aviatyrannis Stokesosaurus Juratyrant'),...P(EC,'Santanaraptor Sinotyrannus Xiongguanlong Siamotyrannus')),
+    'Compsognathus|Late Jurassic',...P(LJ,'Juravenator Ornitholestes'),...P(EC,'Sinosauropteryx Huaxiagnathus Scipionyx Mirischia Sinocalliopteryx Nqwebasaurus Tugulusaurus'),...P(LJ,'Coelurus Tanycolagreus Zuolong Aorun'),'Bicentenaria|Late Cretaceous',
+    T('Ornithomimosauria','Ornithomimus|Late Cretaceous','Gallimimus|Late Cretaceous','Struthiomimus|Late Cretaceous',...P(LC,'Deinocheirus Anserimimus Qiupalong Dromiceiomimus'),...P(EC,'Harpymimus Pelecanimimus Kinnareemimus Nedcolbertia Shenzhousaurus Beishanlong'),...P(LC,'Archaeornithomimus Sinornithomimus Garudimimus Hexing Rativates Aepyornithomimus Tototlmimus')),
+    T('Maniraptora',
+     ...P(LJ,'Epidexipteryx Yi Ambopteryx Scansoriopteryx Pedopenna Eosinopteryx'),'Balaur|Late Cretaceous',
+     T('Alvarezsauridae',...P(LC,'Mononykus Shuvuuia Alvarezsaurus Patagonykus Parvicursor Linhenykus Albertonykus Bonapartenykus Albinykus Kol Ceratonykus Achillesaurus Trierarchuncus'),...P(LJ,'Haplocheirus'),...P(EC,'Bannykus Xiyunykus')),
+     T('Therizinosauria','Therizinosaurus|Late Cretaceous','Beipiaosaurus|Early Cretaceous',...P(EC,'Falcarius Alxasaurus'),...P(LC,'Segnosaurus Nothronychus Erlikosaurus Nanshiungosaurus Suzhousaurus Neimongosaurus Enigmosaurus'),...P(EC,'Jianchangosaurus Martharaptor Duonychus'),...P(EJ,'Eshanosaurus')),
+     T('Oviraptorosauria','Oviraptor|Late Cretaceous','Citipati|Late Cretaceous','Caudipteryx|Early Cretaceous',...P(LC,'Gigantoraptor Khaan Anzu Oksoko Conchoraptor Nemegtomaia Ingenia Heyuannia Rinchenia Nomingia Avimimus Caenagnathus Chirostenotes Elmisaurus Hagryphus Leptorhynchos Epichirostenotes Beibeilong Banji Wulatelong Yulong Jiangxisaurus Corythoraptor Tongtianlong Machairasaurus Apatoraptor Anomalipes'),...P(EC,'Incisivosaurus Protarchaeopteryx Similicaudipteryx Microvenator')),
+     T('Dromaeosauridae','Velociraptor|Late Cretaceous','Deinonychus|Early Cretaceous','Utahraptor|Early Cretaceous','Microraptor|Early Cretaceous',...P(EC,'Sinornithosaurus Buitreraptor Zhenyuanlong Tianyuraptor'),...P(LC,'Dromaeosaurus Saurornitholestes Achillobator Austroraptor Bambiraptor Tsaagan Atrociraptor Dakotaraptor Linheraptor Adasaurus Halszkaraptor Mahakala Unenlagia Rahonavis Neuquenraptor Pyroraptor Variraptor Hesperonychus'),...P(EC,'Changyuraptor Wulong Graciliraptor')),
+     T('Troodontidae','Troodon|Late Cretaceous','Saurornithoides|Late Cretaceous',...P(LC,'Zanabazar Gobivenator Latenivenatrix'),...P(EC,'Mei Sinornithoides Jinfengopteryx'),...P(LJ,'Anchiornis Xiaotingia Aurornis Hesperornithoides'),...P(EC,'Sinovenator Daliansaurus Liaoningvenator Jianianhualong'),...P(LC,'Xixiasaurus Byronosaurus Almas Talos Linhevenator Urbacodon Philovenator Borogovia Pectinodon')),
+     T('Avialae','Archaeopteryx|Late Jurassic','Confuciusornis|Early Cretaceous',...P(EC,'Sapeornis Jeholornis'),...P(LC,'Hesperornis Ichthyornis Patagopteryx Enantiornis Apsaravis Vegavis Baptornis Parahesperornis Elsornis Avisaurus'),...P(EC,'Longipteryx Cathayornis Sinornis Protopteryx Eoenantiornis Pengornis Iberomesornis Yanornis Yixianornis Hongshanornis Gansus Zhongornis Archaeorhynchus Changchengornis Eoconfuciusornis Concornis'))))))
+ ,
+ T('Sauropodomorpha',
+  T('Basal sauropodomorphs','Plateosaurus|Late Triassic','Massospondylus|Early Jurassic',...P(LT,'Eoraptor Saturnalia Thecodontosaurus Riojasaurus Mussaurus Efraasia Coloradisaurus Melanorosaurus Panphagia'),...P(EJ,'Lufengosaurus Anchisaurus Yunnanosaurus Sarahsaurus Adeopapposaurus Ammosaurus Ignavusaurus Seitaad Glacialisaurus Lamplughsaura Pulanesaura Ngwevu Xingxiulong Jingshanosaurus Chuxiongosaurus Yimenosaurus Tonganosaurus'),...P(LT,'Pampadromaeus Buriolestes Chromogisaurus Eucnemesaurus Aardonyx Plateosauravus Unaysaurus Issi Jaklapallisaurus Leyesaurus Lessemsaurus Ruehleia Sefapanosaurus Blikanasaurus Antetonitrus Camelotia Arcusaurus Bagualosaurus')),
+  T('Sauropoda',...P(EJ,'Vulcanodon Barapasaurus Tazoudasaurus'),...P(MJ,'Shunosaurus Cetiosaurus Patagosaurus Omeisaurus'),...P(LJ,'Mamenchisaurus Haplocanthosaurus'),'Jobaria|Early Cretaceous',...P(EJ,'Gongxianosaurus Isanosaurus Kotasaurus Rhoetosaurus Lapparentosaurus Spinophorosaurus'),...P(MJ,'Bellusaurus Datousaurus Klamelisaurus Abrosaurus Chuanjiesaurus Atlasaurus Tehuelchesaurus Amygdalodon Volkheimeria Losillasaurus Eomamenchisaurus Anhuilong'),...P(LJ,'Lourinhasaurus Dystrophaeus Cathetosaurus Hudiesaurus Xinjiangtitan Qijianglong'),
+   T('Diplodocoidea',
+    T('Diplodocidae','Diplodocus|Late Jurassic','Apatosaurus|Late Jurassic','Supersaurus|Late Jurassic',...P(LJ,'Barosaurus Brontosaurus Galeamopus Kaatedocus Tornieria Amphicoelias Maraapunisaurus Dinheirosaurus'),...P(EJ,'Lingwulong'),...P(EC,'Leinkupal')),
+    T('Dicraeosauridae',...P(LJ,'Dicraeosaurus Brachytrachelopan'),'Amargasaurus|Early Cretaceous',...P(LJ,'Suuwassea'),...P(EC,'Bajadasaurus')),
+    T('Rebbachisauridae',...P(EC,'Nigersaurus Limaysaurus Rayososaurus'),'Rebbachisaurus|Mid Cretaceous',...P(EC,'Tataouinea Demandasaurus Histriasaurus Zapalasaurus Comahuesaurus Amazonsaurus Lavocatisaurus'),...P(LC,'Cathartesaura Katepensaurus Nopcsaspondylus'))),
+   T('Macronaria',
+    'Camarasaurus|Late Jurassic','Brachiosaurus|Late Jurassic',...P(LJ,'Giraffatitan Europasaurus Euhelopus'),...P(EC,'Abydosaurus Sauroposeidon Venenosaurus Cedarosaurus Qiaowanlong Ligabuesaurus Padillasaurus Tastavinsaurus Mierasaurus Chubutisaurus Sonorasaurus Paluxysaurus Brontomerus'),...P(LJ,'Lusotitan Galveosaurus Turiasaurus Zby'),
+    T('Titanosauria','Argentinosaurus|Late Cretaceous','Saltasaurus|Late Cretaceous','Patagotitan|Late Cretaceous',...P(LC,'Dreadnoughtus Rapetosaurus Opisthocoelicaudia Alamosaurus Isisaurus Puertasaurus Futalognkosaurus Antarctosaurus Ampelosaurus Mendozasaurus Neuquensaurus Magyarosaurus Lirainosaurus Aeolosaurus Bonitasaura Diamantinasaurus'),'Paralititan|Mid Cretaceous',...P(LC,'Dongyangosaurus Gondwanatitan Uberabatitan Baurutitan Maxakalisaurus Adamantisaurus Trigonosaurus Rinconsaurus Muyelensaurus Bonatitan Rocasaurus Jainosaurus Pitekunsaurus Lognkosaurus Notocolossus Argyrosaurus Elaltitan Epachthosaurus Andesaurus Malawisaurus Karongasaurus Tapuiasaurus Atsinganosaurus Quaesitosaurus Erketu Borealosaurus Huabeisaurus Yongjinglong Daxiatitan Ruyangosaurus Baotianmansaurus Liubangosaurus Dongbeititan Jiangshanosaurus Abditosaurus Ibirania Overosaurus Narambuenatitan Tengrisaurus Volgatitan Sarmientosaurus Mansourasaurus Shingopana Rukwatitan Vahiny Gspsaurus Yamanasaurus Qingxiusaurus Petrobrasaurus Traukutitan Savannasaurus Alanga Atacamatitan Arkharavia'),...P(EC,'Austrosaurus Gobititan Tangvayosaurus Phuwiangosaurus Wintonotitan'))))),
+ T('Ornithischia',
+  'Heterodontosaurus|Early Jurassic',...P(EJ,'Lesothosaurus Abrictosaurus'),'Pisanosaurus|Late Triassic','Fruitadens|Late Jurassic','Tianyulong|Early Cretaceous',...P(LT,'Eocursor'),...P(EJ,'Stormbergia Laquintasaura Lycorhinus Pegomastax'),...P(MJ,'Kulindadromeus Manidens'),'Echinodon|Late Jurassic',
+  T('Thyreophora',...P(EJ,'Scelidosaurus Emausaurus Scutellosaurus Bienosaurus Tatisaurus Lusitanosaurus'),
+   T('Stegosauria','Stegosaurus|Late Jurassic','Kentrosaurus|Late Jurassic','Huayangosaurus|Mid Jurassic','Wuerhosaurus|Early Cretaceous',...P(LJ,'Tuojiangosaurus Dacentrurus Miragaia Gigantspinosaurus Hesperosaurus Chungkingosaurus Chialingosaurus Jiangjunosaurus Alcovasaurus Monkonosaurus'),...P(MJ,'Lexovisaurus Loricatosaurus Adratiklit Bashanosaurus'),...P(EC,'Paranthodon Regnosaurus')),
+   T('Ankylosauridae','Ankylosaurus|Late Cretaceous','Euoplocephalus|Late Cretaceous','Gargoyleosaurus|Late Jurassic',...P(EC,'Gobisaurus Shamosaurus'),...P(LC,'Pinacosaurus Saichania Tarchia Talarurus Zuul Nodocephalosaurus Ziapelta Anodontosaurus Dyoplosaurus Minotaurasaurus Tsagantegia Maleevus Scolosaurus Oohkotokia Platypelta Heishansaurus Antarctopelta Stegouros Bissektipelta Jinyunpelta Crichtonpelta Zaraapelta'),...P(MJ,'Tianchisaurus'),...P(EC,'Liaoningosaurus Cedarpelta Kunbarrasaurus Chuanqilong Taohelong Zhongyuansaurus')),
+   T('Nodosauridae','Sauropelta|Early Cretaceous','Edmontonia|Late Cretaceous',...P(EC,'Polacanthus Gastonia Hylaeosaurus Animantarx Borealopelta Silvisaurus Peloroplites Texasetes Europelta'),...P(LC,'Panoplosaurus Nodosaurus Struthiosaurus Niobrarasaurus Denversaurus Glyptodontopelta Zhejiangosaurus Stegopelta Hungarosaurus Rhodanosaurus Dongyangopelta Aletopelta Invictarx'),...P(EC,'Pawpawsaurus Tatankacephalus Propanoplosaurus Sauroplites Vectipelta Horshamosaurus'),...P(LJ,'Mymoorapelta Meteorasaurus'),...P(MJ,'Sarcolestes'))),
+  T('Ornithopoda',
+   'Hypsilophodon|Early Cretaceous','Iguanodon|Early Cretaceous',...P(LJ,'Dryosaurus Camptosaurus Dysalotosaurus'),...P(EC,'Tenontosaurus Ouranosaurus Muttaburrasaurus Leaellynasaura Altirhinus Probactrosaurus Lurdusaurus Planicoxa Valdosaurus'),...P(LC,'Thescelosaurus Parksosaurus Zalmoxes Orodromeus Gasparinisaura Oryctodromeus Talenkauen Haya Koreanosaurus Albertadromeus Gilmoreosaurus Tethyshadros Tanius Plesiohadros Rhabdodon Macrogryphosaurus Anabisetia Notohypsilophodon Trinisaura'),...P(MC,'Protohadros Jeyawati'),...P(MJ,'Agilisaurus Hexinlusaurus Yandusaurus Xiaosaurus'),...P(LJ,'Othnielosaurus Draconyx Cumnoria Uteodon Drinker'),...P(EC,'Jeholosaurus Changchunsaurus Zephyrosaurus Dakotadon Mantellisaurus Barilium Bolong Jinzhousaurus Equijubus Lanzhousaurus Eolambia Penelopognathus Theiophytalia Osmakasaurus Fukuisaurus Xuwulong Siamodon Choyrodon Morelladon Iguanacolossus Hippodraco Cedrorestes Convolosaurus Elrhazosaurus Fulgurotherium Atlascopcosaurus Qantassaurus Diluvicursor'),
+   T('Hadrosauridae',...P(LC,'Hadrosaurus Telmatosaurus Bactrosaurus'),
+    T('Saurolophinae',...P(LC,'Edmontosaurus Maiasaura Saurolophus Gryposaurus Kritosaurus Brachylophosaurus Prosaurolophus Shantungosaurus Anasazisaurus Naashoibitosaurus Acristavus Wulagasaurus Kerberosaurus Lophorhothon Augustynolophus Barsboldia Bonapartesaurus Secernosaurus Willinakaqe Huallasaurus Probrachylophosaurus Ugrunaaluk Latirhinus Rhinorex Aquilarhinus Eotrachodon Kundurosaurus Kamuysaurus Yamatosaurus Nanningosaurus Shuangmiaosaurus')),
+    T('Lambeosaurinae',...P(LC,'Parasaurolophus Corythosaurus Lambeosaurus Hypacrosaurus Olorotitan Tsintaosaurus Amurosaurus Charonosaurus Nipponosaurus Velafrons Sahaliyania Jaxartosaurus Aralosaurus Magnapaulia Tlatolophus Arenysaurus Blasisaurus Pararhabdodon Koutalisaurus Canardia Angulomastacator')))),
+  T('Marginocephalia',
+   T('Pachycephalosauria','Pachycephalosaurus|Late Cretaceous','Stegoceras|Late Cretaceous','Wannanosaurus|Early Cretaceous',...P(LC,'Homalocephale Prenocephale Stygimoloch Dracorex Sphaerotholus Texacephale Tylocephale Hanssuesia Colepiocephale Goyocephale Acrotholus Alaskacephale Amtocephale Foraminacephale Gravitholus Micropachycephalosaurus Ornatotholus Platytholus Sinocephale'),...P(EC,'Stenopelix')),
+   T('Ceratopsia','Psittacosaurus|Early Cretaceous','Protoceratops|Late Cretaceous',...P(LJ,'Yinlong Chaoyangsaurus'),...P(EC,'Liaoceratops Archaeoceratops Auroraceratops Aquilops'),...P(LC,'Leptoceratops Bagaceratops Zuniceratops Montanoceratops Udanoceratops Microceratus Graciliceratops Breviceratops Magnirostris Gobiceratops Cerasinops Yamaceratops Ajkaceratops Mosaiceratops Lamaceratops Platyceratops Turanoceratops Bainoceratops Prenoceratops Unescoceratops Ischioceratops'),...P(LJ,'Hualianceratops Xuanhuaceratops'),...P(EC,'Helioceratops Koreaceratops Serendipaceratops Hongshanosaurus Albalophosaurus'),...P(MC,'Asiaceratops Kulceratops'),
+    T('Ceratopsidae',
+     T('Centrosaurinae',...P(LC,'Centrosaurus Styracosaurus Pachyrhinosaurus Einiosaurus Achelousaurus Albertaceratops Spinops Coronosaurus Diabloceratops Nasutoceratops Sinoceratops Wendiceratops Xenoceratops Machairoceratops Medusaceratops Rubeosaurus Avaceratops Crittendenceratops Furcatoceratops Judiceratops Menefeeceratops Yehuecauhceratops Sierraceratops Lokiceratops Stellasaurus')),
+     T('Chasmosaurinae',...P(LC,'Triceratops Pentaceratops Torosaurus Chasmosaurus Anchiceratops Arrhinoceratops Utahceratops Kosmoceratops Bravoceratops Regaliceratops Ojoceratops Eotriceratops Agujaceratops Coahuilaceratops Vagaceratops Titanoceratops Terminocavus Mercuriceratops Spiclypeus Mojoceratops Nedoceratops'))))))
+);
+
+const FIX={Isanosaurus:LT,Aardonyx:EJ,Arcusaurus:EJ,Leyesaurus:EJ,Sefapanosaurus:EJ,Moros:MC,Bicentenaria:MC,Buitreraptor:MC,Rhoetosaurus:MJ,Lapparentosaurus:MJ,Spinophorosaurus:MJ,Tehuelchesaurus:LJ,Losillasaurus:LJ,Xinjiangtitan:MJ,Lingwulong:MJ,Euhelopus:EC,Wintonotitan:MC,Savannasaurus:MC,Diamantinasaurus:MC,Malawisaurus:EC,Karongasaurus:EC,Ruyangosaurus:EC,Tengrisaurus:EC,Volgatitan:EC,Wannanosaurus:LC,Daxiatitan:EC,Yongjinglong:EC,Liubangosaurus:EC,Dongbeititan:EC,Tapuiasaurus:EC}; // period corrections
+const LEAF={},SIZE={};
+function walk(n,path){const p=[...path,n.n];let k=0;
+ for(const c of n.c){if(typeof c==='string'){const[a,b]=c.split('|');LEAF[a]={path:p,per:FIX[a]||b};k++}else k+=walk(c,p)}
+ SIZE[n.n]=k;return k}
+const TOTAL=walk(TREE,[]);
+const NAMES=Object.keys(LEAF).sort();
+const WK={'Basal sauropodomorphs':'Sauropodomorpha'};
+const INFO={
+'Dinosauria':'All non-avian dinosaurs plus their living descendants, the birds. Early on they split into three big lineages: theropods, sauropodomorphs and ornithischians.',
+'Theropoda':'Mostly two-legged meat-eaters with hollow bones and three-fingered hands. Birds descend from this group.',
+'Coelophysoidea':'Slender early predators from the Triassic and early Jurassic that may have hunted in packs.',
+'Ceratosauria':'Theropods with deep skulls, and in later forms very short arms, common across the southern continents.',
+'Tetanurae':'A huge theropod branch with stiffened tails and three-fingered hands. It holds nearly every famous large predator, and birds.',
+'Spinosauridae':'Long-snouted, crocodile-like hunters that fished near water. Spinosaurus carried a tall sail on its back.',
+'Allosauroidea':'Big-skulled predators with blade-like teeth that ruled the Jurassic and early Cretaceous.',
+'Coelurosauria':'Theropods most closely tied to birds. Many were feathered, from tyrannosaurs to raptors.',
+'Tyrannosauroidea':'Bone-crushing predators with huge heads and tiny arms, ranging from small early forms to giants like T. rex.',
+'Ornithomimosauria':'Fast, toothless, ostrich-like theropods with long legs, probably omnivores.',
+'Maniraptora':'Feathered theropods with long arms and a flexible wrist, the lineage that leads to birds.',
+'Therizinosauria':'Strange plant-eating theropods with long necks, round bodies and enormous hand claws.',
+'Oviraptorosauria':'Beaked, often crested theropods. Fossils show adults sitting on their nests.',
+'Dromaeosauridae':'The raptors: agile feathered hunters with a sickle-shaped claw on each foot.',
+'Troodontidae':'Slim, big-eyed, large-brained feathered theropods, among the brainiest dinosaurs.',
+'Avialae':'Birds and their closest extinct relatives, such as Archaeopteryx.',
+'Sauropodomorpha':'Long-necked plant-eaters, from small early two-legged forms to the largest land animals ever.',
+'Basal sauropodomorphs':'Early relatives of the giant sauropods: lightweight plant-eaters that could walk on two legs or four.',
+'Sauropoda':'Giant four-legged herbivores with pillar legs, long necks and tails, and small heads.',
+'Diplodocidae':'Very long, slender sauropods with whip-like tails and peg-shaped teeth.',
+'Macronaria':'Sauropods with broad skulls and large nasal openings, including Brachiosaurus and the titanosaurs.',
+'Titanosauria':'The most diverse late sauropods, including some of the heaviest animals ever. Many wore bony armor.',
+'Ornithischia':'The “bird-hipped” dinosaurs, all plant-eaters, including armored, horned and duck-billed forms.',
+'Thyreophora':'Armored dinosaurs with rows of bony plates, spikes or shields set in the skin.',
+'Stegosauria':'Plated herbivores with tiny heads and spiked tails.',
+'Ankylosauridae':'Low, wide, heavily armored dinosaurs that swung a bony club on the tail.',
+'Nodosauridae':'Armored dinosaurs without a tail club, often with spikes on the shoulders.',
+'Ornithopoda':'Plant-eaters on two or four legs with efficient chewing teeth, from small runners to duck-bills.',
+'Hadrosauridae':'Duck-billed dinosaurs with batteries of grinding teeth; many had hollow head crests.',
+'Marginocephalia':'Dinosaurs with a bony shelf at the back of the skull: the dome-headed and the horned.',
+'Pachycephalosauria':'Two-legged plant-eaters with thick, domed skulls.',
+'Ceratopsia':'Beaked herbivores with a bony neck frill, and in later forms, horns.',
+'Ceratopsidae':'Large horned and frilled herbivores like Triceratops that roamed Late Cretaceous North America.',
+'Megalosauridae':'Heavy-built Jurassic predators with strong arms and big skulls, among the first dinosaurs ever scientifically named.',
+'Alvarezsauridae':'Small, long-legged theropods with stubby arms ending in one thick claw, probably insect-eaters.',
+'Diplodocoidea':'The whip-tailed sauropod branch: long, low-slung giants with peg-like teeth.',
+'Dicraeosauridae':'Shorter-necked diplodocoids, some with tall spines along the neck and back.',
+'Rebbachisauridae':'Odd diplodocoids with wide, tooth-packed mouths for cropping low plants.',
+'Saurolophinae':'Duck-billed dinosaurs, often flat-headed or solid-crested, living across the northern continents.',
+'Lambeosaurinae':'Duck-bills with big hollow crests that worked like horns to make loud calls.',
+'Centrosaurinae':'Horned dinosaurs with long nose or brow horns and elaborately spiked frills.',
+'Chasmosaurinae':'Horned dinosaurs with long brow horns and very long frills, including Triceratops.'};
+let NODES=[],ROWS=0,SHOW=null,showAll=false,hideTree=false;const COL=120,RH=26;
+function lay(n,d,par){const o={n:n.n,d,par,x:110+d*COL,g:n.c.filter(c=>typeof c==='string').map(s=>s.split('|')[0])};NODES.push(o);
+ const kids=n.c.filter(c=>typeof c!=='string'&&SHOW.has(c.n)).map(c=>lay(c,d+1,o));o.kids=kids.length;
+ o.y=kids.length?(kids[0].y+kids[kids.length-1].y)/2:20+RH*ROWS++;return o}
+function build(show){SHOW=show;NODES=[];ROWS=0;lay(TREE,0,null)}
+const $=id=>document.getElementById(id);
+$('dl').innerHTML=NAMES.map(n=>`<option value="${n}">`).join('');
+
+const MAX=20;let target,guesses,over,mode='daily';
+const DAY=()=>Math.floor(Date.now()/864e5);
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const st=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function record(won){const s=ld('metadino:stats')||{p:0,w:0,streak:0,best:0,last:-9,sum:0};
+ s.p++;if(won){s.w++;s.sum+=guesses.length;s.streak=(s.last===DAY()-1&&s.streak>0)?s.streak+1:1;s.best=Math.max(s.best,s.streak)}else s.streak=0;
+ s.last=DAY();st('metadino:stats',s);showStats()}
+function showStats(){const s=ld('metadino:stats')||{p:0,w:0,streak:0,best:0,sum:0};
+ const c=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+ $('statsbox').innerHTML=c(s.p,'Played')+c(s.p?Math.round(100*s.w/s.p)+'%':'-','Win rate')+c(s.streak,'Streak')+c(s.best,'Best streak')+c(s.w?(s.sum/s.w).toFixed(1):'-','Avg guesses')}
+function dailyTarget(){const n=DAY(),N=NAMES.length,c=Math.floor(n/N);
+ const hs=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0};
+ return [...NAMES].sort((a,b)=>hs(c+'|'+a)-hs(c+'|'+b)||(a<b?-1:1))[n%N]}
+function lca(a,b){const pa=LEAF[a].path,pb=LEAF[b].path;let i=0;
+ while(i<pa.length&&i<pb.length&&pa[i]===pb[i])i++;return pa[i-1]}
+function start(t,label,daily){target=t;mode=daily?'daily':'free';guesses=[];over=false;
+ $('end').innerHTML='';$('in').disabled=false;$('go').disabled=false;
+ $('msg').textContent=label;render();
+ if(daily){const sd=ld('metadino:daily');if(sd&&sd.day===DAY()){guesses=sd.g||[];
+  if(sd.done)finish(sd.won,true);else if(guesses.includes(target))finish(true,true);else render()}}}
+function render(){
+ const rows=guesses.map(g=>{const c=g===target?g:lca(g,target);
+  const sz=g===target?1:SIZE[c];return{g,c,sz,pct:Math.round(100*(1-(sz-1)/(TOTAL-1)))}})
+  .sort((a,b)=>a.sz-b.sz);
+ $('list').innerHTML=rows.map(r=>r.g===target
+  ?`<li class="win"><span class="bar" style="width:100%"></span><span class="nm">${r.g}</span><span class="cl">Correct</span></li>`
+  :`<li><span class="bar" style="width:${r.pct}%"></span><span class="nm">${r.g}</span><span class="cl">shared group: ${r.c}</span><span class="pc">${r.pct}% close</span></li>`).join('');
+ $('count').textContent=guesses.length?`${guesses.length} of ${MAX} guesses used, closest first`:`${MAX} guesses available`;
+ const best=rows.find(r=>r.g!==target);
+ $('hint').innerHTML=(best&&!over)?`<div class="hint">The mystery dinosaur is inside <b>${best.c}</b> (${SIZE[best.c]} genera in this game).</div>`:'';
+ drawAll(best);
+}
+const wiki=t=>'https://en.wikipedia.org/wiki/'+encodeURIComponent(t.replace(/ /g,'_'));
+function drawAll(best){
+ $('treebox').style.display=hideTree?'none':'';
+ $('tog').textContent=hideTree?'Show diagram':'Hide diagram';
+ $('rev').textContent=showAll?'Show discovered only':'Reveal full tree';
+ $('legend').textContent=showAll?'Full tree revealed. Faded branches are ruled out by your guesses. Orange marks your closest group so far; green marks branches you have guessed in.':'The tree grows as you guess and shows only branches you have discovered. Orange marks your closest group so far.';
+ const cand=NAMES.filter(L=>guesses.every(g=>g===target?L===target:(L!==g&&lca(L,g)===lca(g,target))));
+ const alive=new Set(),vis=new Set();
+ cand.forEach(L=>LEAF[L].path.forEach(p=>alive.add(p)));
+ guesses.forEach(g=>LEAF[g].path.forEach(p=>vis.add(p)));
+ const sh=new Set(showAll?Object.keys(SIZE):[...vis,'Dinosauria']);
+ if(over)LEAF[target].path.forEach(p=>sh.add(p));
+ build(sh);
+ const focus=over?LEAF[target].path.at(-1):(best?best.c:'Dinosauria');
+ let s='';
+ for(const o of NODES){
+  const gs=o.g.filter(g=>guesses.includes(g));
+  const cls=(alive.has(o.n)||vis.has(o.n)?'':'dead ')+(vis.has(o.n)?'vis ':'')+(o.n===focus?'focus':'');
+  s+=`<g class="nd ${cls}">`;
+  if(o.par)s+=`<path d="M${o.par.x} ${o.par.y}H${o.par.x+14}V${o.y}H${o.x}"/>`;
+  s+=`<circle cx="${o.x}" cy="${o.y}" r="4.5"/>`;
+  if(o.kids){s+=`<text x="${o.x-8}" y="${o.y-6}" text-anchor="end">${o.n}</text>`;
+   if(gs.length)s+=`<text class="gs" x="${o.x-8}" y="${o.y+14}" text-anchor="end">${gs.join(', ')}</text>`}
+  else s+=`<text x="${o.x+10}" y="${o.y+4}">${o.n}${gs.length?`<tspan class="gs"> ${gs.join(', ')}</tspan>`:''}</text>`;
+  s+='</g>'}
+ const T=$('tree');T.setAttribute('viewBox',`0 0 1100 ${20+RH*ROWS}`);T.innerHTML=s;
+ const lead=over?'Target group':guesses.length?'Closest group so far':'Where to start';
+ $('info').innerHTML=`<div class="info"><h3>${lead}: ${focus}</h3><p>${INFO[focus]}</p><a href="${wiki(WK[focus]||focus)}" target="_blank" rel="noopener">${focus} on Wikipedia</a>${over?`<a href="${wiki(target)}" target="_blank" rel="noopener">${target} on Wikipedia</a>`:''}</div>`;
+}
+function finish(won,restored){over=true;
+ if(mode==='daily'&&!restored){st('metadino:daily',{day:DAY(),g:guesses,done:true,won});record(won)}$('in').disabled=true;$('go').disabled=true;
+ const L=LEAF[target];
+ const sq=g=>g===target?'🟩':SIZE[lca(g,target)]<=30?'🟨':SIZE[lca(g,target)]<=120?'🟧':'🟥';
+ const grid=[],cells=guesses.map(sq);for(let i=0;i<cells.length;i+=10)grid.push(cells.slice(i,i+10).join(''));
+ let link='';try{if(/^https?:/.test(location.href))link='\n'+location.href.split('#')[0]}catch(e){}
+ const share=`🦖 Metadino${mode==='daily'?' '+new Date().toISOString().slice(0,10):''}\n${won?'Solved in '+guesses.length+'/'+MAX:'Missed it, '+guesses.length+'/'+MAX}\n${grid.join('\n')}${link}`;
+ $('end').innerHTML=`<div class="end"><h2>${won?'You found it':guesses.length>=MAX?'Out of guesses, it was':'It was'}: ${target}</h2>
+ <div>${L.per}</div><div class="lin">${L.path.map(p=>`<span>${p}</span>`).join('')}</div>
+ <div class="grid">${grid.join('<br>')}</div>
+ <div class="legend">🟩 found · 🟨 shared a small group · 🟧 shared a mid-size group · 🟥 only a broad group</div>
+ <button class="ghost" id="share">Copy result</button></div>`;
+ $('share').onclick=async()=>{try{await navigator.clipboard.writeText(share);$('share').textContent='Copied'}catch(e){$('share').textContent=share}};
+ $('hint').innerHTML='';$('msg').textContent='';render()}
+function guess(){
+ const raw=$('in').value.trim().toLowerCase();if(!raw||over)return;
+ const g=NAMES.find(n=>n.toLowerCase()===raw);
+ if(!g){$('msg').textContent='That name is not in the game. Pick a genus from the suggestions.';return}
+ if(guesses.includes(g)){$('msg').textContent='You already guessed that one.';return}
+ $('in').value='';$('msg').textContent='';guesses.push(g);
+ if(mode==='daily')st('metadino:daily',{day:DAY(),g:guesses});
+ if(g===target)finish(true);else if(guesses.length>=MAX)finish(false);else render()}
+$('go').onclick=guess;
+$('in').addEventListener('keydown',e=>{if(e.key==='Enter')guess()});
+$('daily').onclick=()=>start(dailyTarget(),'Daily puzzle (resets at midnight UTC): same dinosaur for everyone.',true);
+$('rand').onclick=()=>start(NAMES[Math.floor(Math.random()*NAMES.length)],'New random dinosaur.');
+$('giveup').onclick=()=>{if(!over&&target)finish(false)};
+start(dailyTarget(),'Daily puzzle (resets at midnight UTC): same dinosaur for everyone.',true);
+$('stats').onclick=()=>{const b=$('statsbox');b.hidden=!b.hidden};showStats();
+$('tog').onclick=()=>{hideTree=!hideTree;render()};
+$('rev').onclick=()=>{showAll=!showAll;render()};
+</script>
+</body>
+</html>
