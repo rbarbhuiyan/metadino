@@ -299,7 +299,7 @@ function render(){
  $('list').innerHTML=rows.map(r=>r.g===target
   ?`<li class="win"><span class="bar" style="width:100%"></span><span class="nm">${r.g}</span><span class="cl">Correct</span></li>`
   :`<li><span class="bar" style="width:${r.pct}%"></span><span class="nm">${r.g}</span><span class="cl">shared group: ${r.c}</span><span class="pc">${r.pct}% close</span></li>`).join('');
- $('count').textContent=guesses.length?`${guesses.length} of ${MAX} guesses used, closest first`:`${MAX} guesses available`;
+ $('count').textContent=guesses.length?`${Math.max(0,MAX-guesses.length)} of ${MAX} guesses remaining, closest first`:`${MAX} guesses remaining`;
  const best=rows.find(r=>r.g!==target);
  $('hint').innerHTML=(best&&!over)?`<div class="hint">The mystery dinosaur is inside <b>${best.c}</b> (${SIZE[best.c]} genera in this game).</div>`:'';
  drawAll(best);
