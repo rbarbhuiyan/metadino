@@ -270,7 +270,8 @@ function lay(n,d,par){const o={n:n.n,d,par,x:110+d*COL,g:n.c.filter(c=>typeof c=
  o.y=kids.length?(kids[0].y+kids[kids.length-1].y)/2:20+RH*ROWS++;return o}
 function build(show){SHOW=show;NODES=[];ROWS=0;lay(TREE,0,null)}
 const $=id=>document.getElementById(id);
-$('dl').innerHTML=[...NAMES,'Capybara'].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).map(n=>`<option value="${n}">`).join('');
+function fillDl(){const used=new Set(guesses||[]);
+ $('dl').innerHTML=[...NAMES,'Capybara'].filter(n=>!used.has(n)).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).map(n=>`<option value="${n}">`).join('')}
 
 const MAX=20;let target,guesses,over,mode='daily';
 const DAY=()=>Math.floor(Date.now()/864e5);
@@ -293,6 +294,7 @@ function start(t,label,daily){target=t;mode=daily?'daily':'free';guesses=[];over
  if(daily){const sd=ld('metadino:daily');if(sd&&sd.day===DAY()){guesses=sd.g||[];
   if(sd.done)finish(sd.won,true);else if(guesses.includes(target))finish(true,true);else render()}}}
 function render(){
+ fillDl();
  const rows=guesses.map(g=>{const c=g===target?g:lca(g,target);
   const sz=g===target?1:SIZE[c];return{g,c,sz,pct:Math.round(100*(1-(sz-1)/(TOTAL-1)))}})
   .sort((a,b)=>a.sz-b.sz);
