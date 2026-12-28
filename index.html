@@ -88,6 +88,7 @@ footer p{margin:0 0 6px}
 <datalist id="dl"></datalist>
 <div class="msg" id="msg" role="status"></div>
 <div id="hint"></div>
+<div id="end"></div>
 <div id="info"></div>
 
 <div class="easter-overlay" id="easter" hidden role="dialog" aria-modal="true" aria-label="Capybara Easter egg">
@@ -98,7 +99,6 @@ footer p{margin:0 0 6px}
 </div>
 <div id="treebox"><div class="treewrap"><svg id="tree" role="img" aria-label="Dinosaur family tree"></svg></div>
 <div class="legend" id="legend"></div></div>
-<div id="end"></div>
 <div class="count" id="count"></div>
 <ul id="list"></ul>
 
@@ -293,6 +293,14 @@ function start(t,label,daily){target=t;mode=daily?'daily':'free';guesses=[];over
  $('msg').textContent=label;render();
  if(daily){const sd=ld('metadino:daily');if(sd&&sd.day===DAY()){guesses=sd.g||[];
   if(sd.done)finish(sd.won,true);else if(guesses.includes(target))finish(true,true);else render()}}}
+const candidates=()=>NAMES.filter(L=>guesses.every(g=>g===target?L===target:(L!==g&&lca(L,g)===lca(g,target))));
+function endgameHint(best){
+ if(!best||over||best.c!==LEAF[target].path.at(-1))return '';
+ const cand=candidates(),n=cand.length,per=LEAF[target].per;
+ const varied=new Set(cand.map(L=>LEAF[L].per)).size>1;
+ let h=`<div class="hint">${n} candidate${n===1?'':'s'} left in this group.${varied?` It lived in the <b>${per}</b>.`:''}`;
+ if(n<=12)h+=`<span style="display:block;margin-top:6px;font-size:.9em;opacity:.8">Still possible: ${cand.sort().join(', ')}</span>`;
+ return h+'</div>'}
 function render(){
  fillDl();
  const rows=guesses.map(g=>{const c=g===target?g:lca(g,target);
@@ -303,7 +311,7 @@ function render(){
   :`<li><span class="bar" style="width:${r.pct}%"></span><span class="nm">${r.g}</span><span class="cl">shared group: ${r.c}</span><span class="pc">${r.pct}% close</span></li>`).join('');
  $('count').textContent=guesses.length?`${Math.max(0,MAX-guesses.length)} of ${MAX} guesses remaining, closest first`:`${MAX} guesses remaining`;
  const best=rows.find(r=>r.g!==target);
- $('hint').innerHTML=(best&&!over)?`<div class="hint">The mystery dinosaur is inside <b>${best.c}</b> (${SIZE[best.c]} genera in this game).</div>`:'';
+ $('hint').innerHTML=(best&&!over)?`<div class="hint">The mystery dinosaur is inside <b>${best.c}</b> (${SIZE[best.c]} genera in this game).</div>`+endgameHint(best):'';
  drawAll(best);
 }
 const wiki=t=>'https://en.wikipedia.org/wiki/'+encodeURIComponent(t.replace(/ /g,'_'));
@@ -312,7 +320,7 @@ function drawAll(best){
  $('tog').textContent=hideTree?'Show diagram':'Hide diagram';
  $('rev').textContent=showAll?'Show discovered only':'Reveal full tree';
  $('legend').textContent=showAll?'Full tree revealed. Faded branches are ruled out by your guesses. Orange marks your closest group so far; green marks branches you have guessed in.':'The tree grows as you guess and shows only branches you have discovered. Orange marks your closest group so far.';
- const cand=NAMES.filter(L=>guesses.every(g=>g===target?L===target:(L!==g&&lca(L,g)===lca(g,target))));
+ const cand=candidates();
  const alive=new Set(),vis=new Set();
  cand.forEach(L=>LEAF[L].path.forEach(p=>alive.add(p)));
  guesses.forEach(g=>LEAF[g].path.forEach(p=>vis.add(p)));
